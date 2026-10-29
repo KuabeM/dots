@@ -118,8 +118,19 @@ require('nvim-treesitter').setup({
         -- always useful
         'vim', 'vimdoc', 'query',
     },
-    highlight        = { enable = true },
-    indent           = { enable = true },
+})
+
+-- nvim-treesitter `main` no longer wires up highlighting or indenting itself;
+-- each buffer has to opt in via vim.treesitter.start().
+vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('treesitter_start', { clear = true }),
+    callback = function(ev)
+        local lang = vim.treesitter.language.get_lang(ev.match)
+        if not lang then return end
+        if not pcall(vim.treesitter.language.add, lang) then return end
+        if not pcall(vim.treesitter.start, ev.buf, lang) then return end
+        vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end,
 })
 
 require('no-neck-pain').setup {
@@ -196,4 +207,6 @@ cmp.setup({
 
 require('early-retirement').setup({
     minimumBufferNum = 6,
+    -- keep the 30s reaper away from LSP-attached rust buffers
+    ignoredFiletypes = { 'lazy', 'rust' },
 })

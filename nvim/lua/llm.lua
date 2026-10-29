@@ -1,4 +1,5 @@
 
+-- commented out, not used
 require("codecompanion").setup({
     interactions = {
         chat = {

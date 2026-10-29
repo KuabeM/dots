@@ -16,4 +16,4 @@ require('telescope-config')
 
 require('enable-ui2')
 
-require('llm')
+-- require('llm')

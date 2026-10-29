@@ -52,3 +52,32 @@ local rust_opts = {
     },
 }
 vim.g.rustaceanvim = rust_opts
+
+-- rustaceanvim only attaches from its ftplugin, which runs once per FileType.
+-- If rust-analyzer dies or detaches (crash, workspace reload, a buffer closed
+-- out from under it), the buffer stays orphaned until a manual `:e`: completion
+-- goes quiet and semantic-token highlighting disappears.
+-- Re-attach lazily whenever we land in an unattached rust buffer.
+local function reattach_rust_analyzer(bufnr)
+    if not vim.api.nvim_buf_is_valid(bufnr) then return end
+    if vim.bo[bufnr].filetype ~= 'rust' or vim.bo[bufnr].buftype ~= '' then return end
+    if #vim.lsp.get_clients({ bufnr = bufnr, name = 'rust-analyzer' }) > 0 then return end
+    pcall(function() require('rustaceanvim.lsp').start(bufnr) end)
+end
+
+local rust_reattach = vim.api.nvim_create_augroup('rust_analyzer_reattach', { clear = true })
+
+vim.api.nvim_create_autocmd({ 'BufEnter', 'FocusGained' }, {
+    group = rust_reattach,
+    pattern = '*.rs',
+    callback = function(ev) reattach_rust_analyzer(ev.buf) end,
+})
+
+vim.api.nvim_create_autocmd('LspDetach', {
+    group = rust_reattach,
+    callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if not client or client.name ~= 'rust-analyzer' then return end
+        vim.defer_fn(function() reattach_rust_analyzer(ev.buf) end, 500)
+    end,
+})

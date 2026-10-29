@@ -32,10 +32,6 @@ vim.pack.add({
     { src = 'https://github.com/f-person/git-blame.nvim', },
     { src = 'https://github.com/kopischke/vim-fetch' }, -- Handle line numbers when opening files
     { src = 'https://github.com/cameron-wags/rainbow_csv.nvim', },
-    {
-        src = "https://www.github.com/olimorris/codecompanion.nvim",
-        version = vim.version.range("^19.0.0")
-    },
     { src = 'https://github.com/dlyongemallo/diffview-plus.nvim' }
 })
 
