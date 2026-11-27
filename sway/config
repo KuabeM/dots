@@ -24,7 +24,6 @@ set $term $HOME/.cargo/bin/alacritty
 #set $menu dmenu_path | dmenu | xargs swaymsg exec --
 set $menu $HOME/.cargo/bin/yofi
 
-<<<<<<< HEAD
 xwayland disable
 
 include /etc/sway/config.d/*
