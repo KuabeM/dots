@@ -119,6 +119,7 @@ set -x EDITOR 'vim'
 
 set -x RUSTC_WRAPPER sccache
 set -x SCCACHE_IDLE_TIMEOUT 0
+set -x SCCACHE_CACHE_SIZE "15G"
 
 
 # opencode
